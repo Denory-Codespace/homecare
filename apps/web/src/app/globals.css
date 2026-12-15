@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: #f5f8fc;
+  color: #172b4d;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+/* Leaflet map container fix */
+.leaflet-container {
+  font-family: inherit;
+  z-index: 1;
+}

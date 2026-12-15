@@ -1,0 +1,71 @@
+prompt.txt
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Node / TypeScript / Next.js / NestJS
+node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Flutter / Dart / Mobile
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+apps/mobile/build/
+apps/mobile/ios/Pods/
+apps/mobile/.symlinks/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+
+# Local SQLite & Synthetic Uploads
+*.db
+*.db-journal
+uploads/
+apps/api/prisma/dev.db*
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Node / TypeScript / Next.js / NestJS
+node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Flutter / Dart / Mobile
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+apps/mobile/build/
+apps/mobile/ios/Pods/
+apps/mobile/.symlinks/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+
+# Local SQLite & Synthetic Uploads
+*.db
+*.db-journal
+uploads/
+apps/api/prisma/dev.db*

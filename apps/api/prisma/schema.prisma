@@ -1,0 +1,720 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Portable relational schema designed for SQLite in zero-budget MVP
+// and seamless migration to PostgreSQL (switch provider + migrate).
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  phoneE164    String    @unique
+  fullName     String
+  passwordHash String
+  role         String    @default("PATIENT") // PATIENT, CAREGIVER, DOCTOR, NURSE, PHYSIOTHERAPIST, LAB_PARTNER, PROVIDER_COORDINATOR, CLINICAL_SUPERVISOR, OPERATIONS_ADMIN, FINANCE_ADMIN, SUPER_ADMIN
+  status       String    @default("ACTIVE")  // ACTIVE, PENDING, SUSPENDED, DEACTIVATED
+  mfaEnabled   Boolean   @default(false)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  patientAccount        Patient?                 @relation("UserPatientAccount")
+  managedDependants     Patient[]                @relation("PrimaryAccountUser")
+  caregiverLinks        CaregiverPatientLink[]   @relation("CaregiverUser")
+  professionalProfile   HealthcareProfessional?
+  addresses             Address[]
+  bookingsCreated       Booking[]                @relation("BookingCreatedBy")
+  paymentsMade          Payment[]                @relation("PaymentPayer")
+  notifications         Notification[]
+  notificationPref      NotificationPreference?
+  supportTickets        SupportTicket[]
+  auditLogs             AuditLog[]               @relation("AuditActor")
+  consentGrants         ConsentRecord[]          @relation("ConsentGrantor")
+  clinicalNotesAuthored ClinicalNote[]
+  vitalSignsRecorded    VitalSign[]
+  incidentsReported     ClinicalIncident[]
+
+  @@index([role, status])
+}
+
+model ConsentRecord {
+  id            String    @id @default(uuid())
+  grantorUserId String
+  patientId     String
+  granteeUserId String?
+  consentType   String    // TERMS, PRIVACY_DATA_PROCESSING, CAREGIVER_ACCESS
+  scope         String    // JSON string e.g. ["BOOKING_ONLY","CLINICAL_READ"]
+  version       String    @default("1.0")
+  grantedAt     DateTime  @default(now())
+  expiresAt     DateTime?
+  revokedAt     DateTime?
+
+  grantor User    @relation("ConsentGrantor", fields: [grantorUserId], references: [id])
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@index([patientId, consentType, revokedAt])
+}
+
+model Patient {
+  id                     String    @id @default(uuid())
+  userId                 String?   @unique
+  primaryAccountUserId   String
+  fullName               String
+  dateOfBirth            DateTime?
+  sex                    String?   // MALE, FEMALE, OTHER, UNSPECIFIED
+  bloodGroup             String?
+  emergencyContactName   String?
+  emergencyContactPhone  String?
+  emergencyContactRel    String?
+  isDependant            Boolean   @default(false)
+  relationshipToPrimary  String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+  deletedAt              DateTime?
+
+  user               User?                  @relation("UserPatientAccount", fields: [userId], references: [id])
+  primaryAccountUser User                   @relation("PrimaryAccountUser", fields: [primaryAccountUserId], references: [id])
+  caregiverLinks     CaregiverPatientLink[]
+  consentRecords     ConsentRecord[]
+  bookings           Booking[]
+  medicalRecord      MedicalRecord?
+  followUps          FollowUp[]
+  reviews            Review[]
+
+  @@index([primaryAccountUserId])
+}
+
+model CaregiverPatientLink {
+  id              String    @id @default(uuid())
+  caregiverUserId String
+  patientId       String
+  relationship    String
+  accessScope     String    @default("BOOKING_ONLY") // BOOKING_ONLY, CLINICAL_READ, FULL_PROXY
+  status          String    @default("ACTIVE")       // ACTIVE, REVOKED
+  createdAt       DateTime  @default(now())
+
+  caregiverUser User    @relation("CaregiverUser", fields: [caregiverUserId], references: [id])
+  patient       Patient @relation(fields: [patientId], references: [id])
+
+  @@unique([caregiverUserId, patientId])
+}
+
+model Address {
+  id                String    @id @default(uuid())
+  userId            String
+  label             String
+  countryCode       String    @default("KE")
+  county            String    @default("Nairobi")
+  subCounty         String
+  estateArea        String
+  streetAddress     String
+  buildingApartment String?
+  landmark          String?
+  latitude          Float
+  longitude         Float
+  isDefault         Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+  deletedAt         DateTime?
+
+  user     User      @relation(fields: [userId], references: [id])
+  bookings Booking[]
+
+  @@index([userId])
+  @@index([county, subCounty])
+}
+
+model HealthcareProfessional {
+  id                  String    @id @default(uuid())
+  userId              String    @unique
+  cadre               String    // DOCTOR, NURSE, PHYSIOTHERAPIST, LAB_PARTNER
+  bio                 String    @default("")
+  yearsExperience     Int       @default(0)
+  verificationStatus  String    @default("UNVERIFIED") // UNVERIFIED, PENDING_REVIEW, UNDER_CLINICAL_REVIEW, VERIFIED, SUSPENDED, REJECTED
+  isAcceptingBookings Boolean   @default(true)
+  baseLatitude        Float     @default(-1.2921)
+  baseLongitude       Float     @default(36.8219)
+  ratingAvg           Float     @default(0)
+  ratingCount         Int       @default(0)
+  verifiedAt          DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  user               User                         @relation(fields: [userId], references: [id])
+  qualifications     ProfessionalQualification[]
+  verifications      ProfessionalVerification[]
+  serviceAreas       ServiceArea[]
+  availabilities     ProviderAvailability[]
+  serviceEligibility ProviderServiceEligibility[]
+  bookings           Booking[]
+  assignments        Assignment[]
+  commissions        CommissionRecord[]
+  consultations      Consultation[]
+  prescriptions      Prescription[]
+  carePlans          CarePlan[]
+  reviews            Review[]
+
+  @@index([cadre, verificationStatus, isAcceptingBookings])
+}
+
+model ProfessionalQualification {
+  id                 String    @id @default(uuid())
+  professionalId     String
+  regulatoryBody     String    // KMPDC, NCK, PCK, KMLTTB, COC
+  registrationNumber String
+  licenseNumber      String
+  specialization     String
+  institution        String
+  expiryDate         DateTime
+  documentPath       String?
+  status             String    @default("PENDING") // PENDING, APPROVED, EXPIRED, REJECTED
+  createdAt          DateTime  @default(now())
+
+  professional HealthcareProfessional @relation(fields: [professionalId], references: [id])
+
+  @@index([professionalId])
+  @@index([regulatoryBody, registrationNumber])
+}
+
+model ProfessionalVerification {
+  id             String   @id @default(uuid())
+  professionalId String
+  stage          String   // OPS_CHECK, CLINICAL_CHECK
+  reviewerUserId String
+  decision       String   // APPROVED, REJECTED, NEEDS_INFO
+  notes          String   @default("")
+  decidedAt      DateTime @default(now())
+
+  professional HealthcareProfessional @relation(fields: [professionalId], references: [id])
+
+  @@index([professionalId, stage])
+}
+
+model ServiceArea {
+  id             String  @id @default(uuid())
+  professionalId String
+  countryCode    String  @default("KE")
+  county         String  @default("Nairobi")
+  subCounty      String
+  centerLat      Float
+  centerLng      Float
+  radiusKm       Float   @default(15)
+  isActive       Boolean @default(true)
+
+  professional HealthcareProfessional @relation(fields: [professionalId], references: [id])
+
+  @@index([county, subCounty, isActive])
+}
+
+model ProviderAvailability {
+  id             String   @id @default(uuid())
+  professionalId String
+  dayOfWeek      Int      // 0 (Sun) - 6 (Sat)
+  startTime      String   // "08:00"
+  endTime        String   // "17:00"
+  isBlocked      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  professional HealthcareProfessional @relation(fields: [professionalId], references: [id])
+
+  @@index([professionalId, dayOfWeek])
+}
+
+model ServiceCategory {
+  id          String              @id @default(uuid())
+  slug        String              @unique
+  name        String
+  description String
+  sortOrder   Int                 @default(0)
+  isActive    Boolean             @default(true)
+  services    HealthcareService[]
+}
+
+model HealthcareService {
+  id                    String   @id @default(uuid())
+  categoryId            String
+  code                  String   @unique
+  name                  String
+  description           String
+  eligibleCadres        String   // Comma-separated cadres e.g. "DOCTOR,NURSE"
+  estimatedDurationMins Int      @default(45)
+  basePriceKes          Float
+  additionalChargesNote String   @default("")
+  geographicCoverage    String   @default("Nairobi County")
+  bookingRequirements   String   @default("")
+  clinicalProtocolRef   String   @default("")
+  isActive              Boolean  @default(true)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  category            ServiceCategory              @relation(fields: [categoryId], references: [id])
+  providerEligibility ProviderServiceEligibility[]
+  bookings            Booking[]
+  followUps           FollowUp[]
+
+  @@index([categoryId, isActive])
+}
+
+model ProviderServiceEligibility {
+  id             String   @id @default(uuid())
+  professionalId String
+  serviceId      String
+  approvedById   String
+  approvedAt     DateTime @default(now())
+
+  professional HealthcareProfessional @relation(fields: [professionalId], references: [id])
+  service      HealthcareService      @relation(fields: [serviceId], references: [id])
+
+  @@unique([professionalId, serviceId])
+}
+
+model Booking {
+  id                     String   @id @default(uuid())
+  bookingReference       String   @unique
+  patientId              String
+  bookedByUserId         String
+  serviceId              String
+  professionalId         String?
+  addressId              String
+  status                 String   @default("REQUESTED")
+  scheduledStartAt       DateTime
+  scheduledEndAt         DateTime
+  reasonForVisit         String
+  patientNotes           String   @default("")
+  redFlagScreeningPassed Boolean  @default(false)
+  quotedPriceKes         Float
+  paymentPolicy          String   @default("PAY_ON_ACCEPTANCE")
+  cancellationReason     String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  patient          Patient                 @relation(fields: [patientId], references: [id])
+  bookedByUser     User                    @relation("BookingCreatedBy", fields: [bookedByUserId], references: [id])
+  service          HealthcareService       @relation(fields: [serviceId], references: [id])
+  professional     HealthcareProfessional? @relation(fields: [professionalId], references: [id])
+  address          Address                 @relation(fields: [addressId], references: [id])
+  statusHistory    BookingStatusHistory[]
+  assignments      Assignment[]
+  payments         Payment[]
+  commissionRecord CommissionRecord?
+  consultation     Consultation?
+  review           Review?
+
+  @@index([patientId, status])
+  @@index([professionalId, scheduledStartAt, status])
+  @@index([status, scheduledStartAt])
+}
+
+model BookingStatusHistory {
+  id              String   @id @default(uuid())
+  bookingId       String
+  fromStatus      String?
+  toStatus        String
+  changedByUserId String
+  reason          String   @default("")
+  createdAt       DateTime @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+
+  @@index([bookingId, createdAt])
+}
+
+model Assignment {
+  id             String    @id @default(uuid())
+  bookingId      String
+  professionalId String
+  assignmentMode String    @default("PATIENT_SELECTED") // PATIENT_SELECTED, COORDINATOR_ASSIGNED
+  assignedById   String
+  status         String    @default("OFFERED") // OFFERED, ACCEPTED, REJECTED, REASSIGNED
+  respondedAt    DateTime?
+  createdAt      DateTime  @default(now())
+
+  booking      Booking                @relation(fields: [bookingId], references: [id])
+  professional HealthcareProfessional @relation(fields: [professionalId], references: [id])
+
+  @@index([bookingId, status])
+  @@index([professionalId, status])
+}
+
+model Payment {
+  id                 String    @id @default(uuid())
+  bookingId          String
+  payerUserId        String
+  idempotencyKey     String    @unique
+  provider           String    @default("MPESA_SIMULATED") // MPESA_SIMULATED, MPESA_DARAJA_SANDBOX
+  isSimulated        Boolean   @default(true)
+  amountKes          Float
+  currency           String    @default("KES")
+  status             String    @default("INITIATED") // INITIATED, PENDING, SUCCESSFUL, FAILED, EXPIRED, REFUNDED, REVERSED
+  checkoutRequestId  String?   @unique
+  mpesaReceiptNumber String?   @unique
+  phoneMasked        String
+  paidAt             DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  booking          Booking           @relation(fields: [bookingId], references: [id])
+  payerUser        User              @relation("PaymentPayer", fields: [payerUserId], references: [id])
+  transactions     Transaction[]
+  refunds          Refund[]
+  commissionRecord CommissionRecord?
+
+  @@index([bookingId, status])
+}
+
+model Transaction {
+  id               String   @id @default(uuid())
+  paymentId        String
+  eventType        String   // STK_INITIATED, SIMULATED_CALLBACK, VERIFIED, REFUND_POSTED
+  direction        String   // CREDIT, DEBIT
+  amountKes        Float
+  gatewayReference String
+  notes            String   @default("")
+  createdAt        DateTime @default(now())
+
+  payment Payment @relation(fields: [paymentId], references: [id])
+
+  @@index([paymentId, createdAt])
+}
+
+model Refund {
+  id          String    @id @default(uuid())
+  paymentId   String
+  bookingId   String
+  amountKes   Float
+  reason      String
+  status      String    @default("PROCESSED") // REQUESTED, APPROVED, PROCESSED, REJECTED
+  approvedBy  String?
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  payment Payment @relation(fields: [paymentId], references: [id])
+
+  @@index([paymentId])
+}
+
+model CommissionRecord {
+  id                   String   @id @default(uuid())
+  bookingId            String   @unique
+  paymentId            String   @unique
+  professionalId       String
+  grossAmountKes       Float
+  commissionRatePct    Float    @default(15)
+  platformCommission   Float
+  providerNetKes       Float
+  payoutStatus         String   @default("PENDING") // PENDING, READY, PAID
+  createdAt            DateTime @default(now())
+
+  booking      Booking                @relation(fields: [bookingId], references: [id])
+  payment      Payment                @relation(fields: [paymentId], references: [id])
+  professional HealthcareProfessional @relation(fields: [professionalId], references: [id])
+
+  @@index([professionalId, payoutStatus])
+}
+
+model MedicalRecord {
+  id           String   @id @default(uuid())
+  patientId    String   @unique
+  summaryNotes String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  patient       Patient              @relation(fields: [patientId], references: [id])
+  allergies     Allergy[]
+  conditions    MedicalCondition[]
+  medications   Medication[]
+  vitalSigns    VitalSign[]
+  consultations Consultation[]
+  prescriptions Prescription[]
+  carePlans     CarePlan[]
+  attachments   ClinicalAttachment[]
+}
+
+model Allergy {
+  id              String   @id @default(uuid())
+  medicalRecordId String
+  allergen        String
+  reaction        String
+  severity        String   @default("MODERATE") // MILD, MODERATE, SEVERE
+  recordedById    String
+  isActive        Boolean  @default(true)
+  recordedAt      DateTime @default(now())
+
+  medicalRecord MedicalRecord @relation(fields: [medicalRecordId], references: [id])
+
+  @@index([medicalRecordId, isActive])
+}
+
+model MedicalCondition {
+  id              String   @id @default(uuid())
+  medicalRecordId String
+  conditionName   String
+  icd10Code       String?
+  status          String   @default("ACTIVE") // ACTIVE, CHRONIC, RESOLVED
+  recordedById    String
+  createdAt       DateTime @default(now())
+
+  medicalRecord MedicalRecord @relation(fields: [medicalRecordId], references: [id])
+
+  @@index([medicalRecordId, status])
+}
+
+model Medication {
+  id              String   @id @default(uuid())
+  medicalRecordId String
+  medicationName  String
+  dosage          String
+  frequency       String
+  route           String   @default("Oral")
+  isActive        Boolean  @default(true)
+  recordedById    String
+  createdAt       DateTime @default(now())
+
+  medicalRecord MedicalRecord @relation(fields: [medicalRecordId], references: [id])
+
+  @@index([medicalRecordId, isActive])
+}
+
+model VitalSign {
+  id                String   @id @default(uuid())
+  medicalRecordId   String
+  consultationId    String?
+  recordedByUserId  String
+  systolicBp        Int?
+  diastolicBp       Int?
+  heartRateBpm      Int?
+  temperatureC      Float?
+  respiratoryRate   Int?
+  spo2Pct           Int?
+  weightKg          Float?
+  bloodGlucoseMmol  Float?
+  recordedAt        DateTime @default(now())
+
+  medicalRecord  MedicalRecord @relation(fields: [medicalRecordId], references: [id])
+  consultation   Consultation? @relation(fields: [consultationId], references: [id])
+  recordedByUser User          @relation(fields: [recordedByUserId], references: [id])
+
+  @@index([medicalRecordId, recordedAt])
+}
+
+model Consultation {
+  id              String    @id @default(uuid())
+  bookingId       String    @unique
+  medicalRecordId String
+  professionalId  String
+  chiefComplaint  String
+  status          String    @default("IN_PROGRESS") // IN_PROGRESS, FINALIZED, AMENDED
+  startedAt       DateTime  @default(now())
+  finalizedAt     DateTime?
+  createdAt       DateTime  @default(now())
+
+  booking       Booking                @relation(fields: [bookingId], references: [id])
+  medicalRecord MedicalRecord          @relation(fields: [medicalRecordId], references: [id])
+  professional  HealthcareProfessional @relation(fields: [professionalId], references: [id])
+  notes         ClinicalNote[]
+  diagnoses     Diagnosis[]
+  prescriptions Prescription[]
+  carePlans     CarePlan[]
+  followUps     FollowUp[]
+  vitalSigns    VitalSign[]
+
+  @@index([medicalRecordId, startedAt])
+}
+
+model ClinicalNote {
+  id               String   @id @default(uuid())
+  consultationId   String
+  authorUserId     String
+  noteType         String   @default("SOAP") // SOAP, NURSING, PHYSIO, ADDENDUM
+  subjective       String   @default("")
+  objective        String   @default("")
+  assessment       String   @default("")
+  plan             String   @default("")
+  versionNumber    Int      @default(1)
+  supersedesNoteId String?
+  amendmentReason  String?
+  isLocked         Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  consultation Consultation @relation(fields: [consultationId], references: [id])
+  authorUser   User         @relation(fields: [authorUserId], references: [id])
+
+  @@index([consultationId, versionNumber])
+}
+
+model Diagnosis {
+  id             String   @id @default(uuid())
+  consultationId String
+  authorUserId   String
+  icd10Code      String?
+  description    String
+  certainty      String   @default("WORKING") // WORKING, CONFIRMED, RULED_OUT
+  createdAt      DateTime @default(now())
+
+  consultation Consultation @relation(fields: [consultationId], references: [id])
+
+  @@index([consultationId])
+}
+
+model Prescription {
+  id                 String   @id @default(uuid())
+  consultationId     String
+  medicalRecordId    String
+  prescriberId       String
+  prescriptionNumber String   @unique
+  medicationSummary  String
+  instructions       String
+  status             String   @default("ACTIVE")
+  issuedAt           DateTime @default(now())
+
+  consultation  Consultation           @relation(fields: [consultationId], references: [id])
+  medicalRecord MedicalRecord          @relation(fields: [medicalRecordId], references: [id])
+  prescriber    HealthcareProfessional @relation(fields: [prescriberId], references: [id])
+
+  @@index([medicalRecordId, issuedAt])
+}
+
+model CarePlan {
+  id                   String   @id @default(uuid())
+  medicalRecordId      String
+  consultationId       String?
+  authorProfessionalId String
+  title                String
+  goals                String
+  interventions        String
+  status               String   @default("ACTIVE")
+  createdAt            DateTime @default(now())
+
+  medicalRecord MedicalRecord          @relation(fields: [medicalRecordId], references: [id])
+  consultation  Consultation?          @relation(fields: [consultationId], references: [id])
+  author        HealthcareProfessional @relation(fields: [authorProfessionalId], references: [id])
+
+  @@index([medicalRecordId, status])
+}
+
+model FollowUp {
+  id                   String   @id @default(uuid())
+  consultationId       String
+  patientId            String
+  recommendedServiceId String
+  recommendedDate      DateTime
+  reason               String
+  status               String   @default("RECOMMENDED") // RECOMMENDED, BOOKED, COMPLETED
+  createdAt            DateTime @default(now())
+
+  consultation       Consultation      @relation(fields: [consultationId], references: [id])
+  patient            Patient           @relation(fields: [patientId], references: [id])
+  recommendedService HealthcareService @relation(fields: [recommendedServiceId], references: [id])
+
+  @@index([patientId, status])
+}
+
+model ClinicalAttachment {
+  id              String   @id @default(uuid())
+  medicalRecordId String
+  uploadedById    String
+  attachmentType  String
+  fileName        String
+  mimeType        String
+  sizeBytes       Int
+  storagePath     String
+  createdAt       DateTime @default(now())
+
+  medicalRecord MedicalRecord @relation(fields: [medicalRecordId], references: [id])
+
+  @@index([medicalRecordId])
+}
+
+model ClinicalIncident {
+  id               String   @id @default(uuid())
+  bookingId        String?
+  reportedByUserId String
+  severity         String   @default("HIGH")
+  incidentType     String   // RED_FLAG_ESCALATION, ADVERSE_EVENT, SAFETY_CONCERN
+  description      String
+  status           String   @default("OPEN")
+  createdAt        DateTime @default(now())
+
+  reportedByUser User @relation(fields: [reportedByUserId], references: [id])
+
+  @@index([status, severity])
+}
+
+model Notification {
+  id             String    @id @default(uuid())
+  userId         String
+  channel        String    @default("IN_APP") // IN_APP, EMAIL_SIMULATED, SMS_SIMULATED
+  eventType      String
+  title          String
+  bodySanitized  String
+  actionUrl      String?
+  deliveryStatus String    @default("SENT") // SENT, READ
+  readAt         DateTime?
+  createdAt      DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, readAt, createdAt])
+}
+
+model NotificationPreference {
+  userId       String  @id
+  emailEnabled Boolean @default(true)
+  smsEnabled   Boolean @default(true)
+  pushEnabled  Boolean @default(true)
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Review {
+  id             String   @id @default(uuid())
+  bookingId      String   @unique
+  patientId      String
+  professionalId String
+  rating         Int
+  comment        String   @default("")
+  createdAt      DateTime @default(now())
+
+  booking      Booking                @relation(fields: [bookingId], references: [id])
+  patient      Patient                @relation(fields: [patientId], references: [id])
+  professional HealthcareProfessional @relation(fields: [professionalId], references: [id])
+
+  @@index([professionalId])
+}
+
+model SupportTicket {
+  id          String   @id @default(uuid())
+  userId      String
+  subject     String
+  description String
+  status      String   @default("OPEN")
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([status])
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  actorUserId  String?
+  actorRole    String
+  action       String
+  resourceType String
+  resourceId   String
+  outcome      String   @default("ALLOW") // ALLOW, DENY
+  reason       String   @default("")
+  metadata     String   @default("{}")
+  createdAt    DateTime @default(now())
+
+  actorUser User? @relation("AuditActor", fields: [actorUserId], references: [id])
+
+  @@index([actorUserId, createdAt])
+  @@index([resourceType, resourceId])
+  @@index([action, createdAt])
+}

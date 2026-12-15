@@ -1,0 +1,18 @@
+{
+  "name": "homecare-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=@homecare/api run start:dev",
+    "dev:web": "npm --workspace=@homecare/web run dev",
+    "build": "npm --workspace=@homecare/shared-types run build && npm --workspace=@homecare/api run build && npm --workspace=@homecare/web run build",
+    "test:api": "npm --workspace=@homecare/api run test",
+    "test:api:e2e": "npm --workspace=@homecare/api run test:e2e",
+    "prisma:generate": "npm --workspace=@homecare/api run prisma:generate",
+    "prisma:seed": "npm --workspace=@homecare/api run prisma:seed"
+  }
+}
