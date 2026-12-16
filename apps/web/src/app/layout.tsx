@@ -8,7 +8,7 @@ import { Footer } from '@/components/Footer';
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
-  title: 'HomeCare — Healthcare at Your Doorstep',
+  title: 'HomeCare - Healthcare at Your Doorstep',
   description:
     'On-demand home healthcare management and digital clinical coordination platform for Nairobi, Kenya.',
 };

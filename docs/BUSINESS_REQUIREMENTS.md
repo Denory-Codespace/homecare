@@ -1,6 +1,6 @@
 # Business Requirements Document (BRD): HomeCare
 
-**Document Status:** Phase 1 — Draft for Stakeholder Review  
+**Document Status:** Phase 1 - Draft for Stakeholder Review  
 **Version:** 0.1.0  
 **Last Updated:** 2026-12-15  
 
@@ -10,7 +10,7 @@
 
 HomeCare operates as a regulated digital healthcare marketplace and home-care operations platform in Kenya.
 
-### 1.1 Commercial Objectives (Phase 1 Launch — Nairobi)
+### 1.1 Commercial Objectives (Phase 1 Launch - Nairobi)
 1. Enable patients and caregivers in Nairobi County to book verified home healthcare visits end-to-end online or via mobile app.
 2. Enforce 100% professional credential verification prior to clinical service delivery.
 3. Monetize via configurable platform commissions per completed service (plus optional convenience/booking fees if approved by management).
@@ -56,7 +56,7 @@ HomeCare operates as a regulated digital healthcare marketplace and home-care op
 ### BR-04: Configurable Service Catalogue & Scope Matching
 - Services are defined by Operations/Clinical leadership in the Admin Portal.
 - Every service maps to one or more `EligibleProfessionalType` rules and an approved `ClinicalProtocol` version.
-- Base pricing is stored in minor currency units (`KES` cents or integer KES—stored cleanly as integer minor units / decimal(12,2)) with configurable:
+- Base pricing is stored in minor currency units (`KES` cents or integer KES-stored cleanly as integer minor units / decimal(12,2)) with configurable:
   - Base fee
   - Distance/zone surcharge rule (optional)
   - After-hours/weekend surcharge (optional)
@@ -64,7 +64,7 @@ HomeCare operates as a regulated digital healthcare marketplace and home-care op
 
 ### BR-05: Booking Policy, Timeouts & Cancellation/Refund Rules
 - **Conflict Prevention:** A provider cannot have overlapping `CONFIRMED`, `EN_ROUTE`, `ARRIVED`, or `IN_PROGRESS` bookings (including configurable travel buffer between visits).
-- **Acceptance Timeout:** Pending requests expire automatically after a configurable SLA (e.g., 30 minutes for urgent-same-day slots, 4 hours for scheduled slots—*exact values require stakeholder sign-off*), triggering patient notification and offering reassignment/coordinator escalation.
+- **Acceptance Timeout:** Pending requests expire automatically after a configurable SLA (e.g., 30 minutes for urgent-same-day slots, 4 hours for scheduled slots-*exact values require stakeholder sign-off*), triggering patient notification and offering reassignment/coordinator escalation.
 - **Payment Timing Policy:** Configurable per service or globally (`PAY_ON_ACCEPTANCE_BEFORE_CONFIRMATION` recommended as default to prevent unpaid dispatches; alternative `PAY_UPON_BOOKING_PREAUTH` or `PAY_POST_CONSULTATION` supported via policy config).
 - **Cancellation & Refund Matrix:** Policy-driven fee retention based on hours before scheduled start and cancelling party (Patient vs. Provider vs. Admin). Provider-initiated cancellations after confirmation trigger zero patient penalty (100% refund) and reliability scoring impact.
 

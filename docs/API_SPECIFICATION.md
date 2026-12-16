@@ -1,6 +1,6 @@
 # REST & WebSocket API Specification: HomeCare
 
-**Document Status:** Phase 1 — Draft for Review  
+**Document Status:** Phase 1 - Draft for Review  
 **Base URL:** `/api/v1`  
 **Interactive Docs (Dev/Staging):** Swagger/OpenAPI at `/api/docs` (disabled in production unless authenticated internal gateway)  
 **Last Updated:** 2026-12-15  
@@ -51,7 +51,7 @@
 |---|---|---|---|
 | `GET` | `/services` | Public | List active services, categories, indicative KES base pricing & prerequisites |
 | `GET` | `/services/:id` | Public | Service detail & eligible professional cadres |
-| `GET` | `/providers/discover` | Public / Patient | Search verified, active providers filtered by `serviceId`, `lat`, `lng`, `dateTime` (returns public profile, rating, distance band—never private provider home coordinates) |
+| `GET` | `/providers/discover` | Public / Patient | Search verified, active providers filtered by `serviceId`, `lat`, `lng`, `dateTime` (returns public profile, rating, distance band-never private provider home coordinates) |
 | `GET` | `/providers/:id/availability` | Authenticated | View available appointment slots |
 
 ### 2.5 Professional Workspace & Verification (`/provider/*`)

@@ -1,6 +1,6 @@
 # Product Requirements Document (PRD): HomeCare
 
-**Document Status:** Phase 1 — Draft for Stakeholder Review  
+**Document Status:** Phase 1 - Draft for Stakeholder Review  
 **Version:** 0.1.0  
 **Last Updated:** 2026-12-15  
 **Target Launch Market:** Nairobi, Kenya (extensible to additional Kenyan counties and East/Sub-Saharan Africa)  
@@ -12,7 +12,7 @@
 - **Product Name:** HomeCare  
 - **Tagline:** *Healthcare at Your Doorstep.*  
 - **Vision:** Make safe, coordinated, accountable medical and nursing care accessible at home for patients and families across Kenya, starting in Nairobi.  
-- **Positioning:** HomeCare is a digital healthcare delivery and clinical coordination platform—**not** a casual gig-booking marketplace and **not** an emergency ambulance dispatch service.
+- **Positioning:** HomeCare is a digital healthcare delivery and clinical coordination platform-**not** a casual gig-booking marketplace and **not** an emergency ambulance dispatch service.
 
 ### 1.1 Problem Statement
 Patients and families in Nairobi and urban Kenya face significant friction when accessing non-emergency healthcare:
@@ -46,7 +46,7 @@ HomeCare consists of five interconnected surfaces backed by a single modular-mon
 1. **Public Website & Patient/Caregiver Web Application (`apps/web`)**
    - Public marketing, service discovery, verified professional directory (public-safe profile fields only), FAQ, emergency disclaimer, registration/login, privacy policy, and terms.
    - Patient & Caregiver portal: dashboard, profile, dependants, service finder, visit booking, appointments, longitudinal medical records, prescriptions, follow-ups, M-Pesa payments, notifications, support, and settings.
-2. **Patient Mobile Application (`apps/mobile` — Flutter Android & iOS)**
+2. **Patient Mobile Application (`apps/mobile` - Flutter Android & iOS)**
    - Feature-equivalent patient & caregiver core workflows consuming the same REST/WebSocket backend APIs.
    - Mobile-native enhancements: Firebase Cloud Messaging (FCM) push notifications, GPS/map address pinning, saved addresses, appointment reminders, offline-resilient cached appointment summaries (non-sensitive or encrypted), biometric unlock (app lock / session re-auth where device supports), and one-tap emergency guidance modal.
 3. **Healthcare Professional Portal (`apps/web` role-scoped workspace `/provider/*`)**
@@ -81,7 +81,7 @@ All 17 initial services must be configurable in the Admin Dashboard with name, d
 16. Medication adherence support (`NURSE`, `DOCTOR`)
 17. Post-hospital discharge follow-up (`DOCTOR`, `NURSE`, `PHYSIOTHERAPIST` per discharge plan)
 
-> **Eligibility Invariant:** Service eligibility is strictly gated by verified license, active credential status, approved scope of practice, and clinical protocol mapping—never by provider self-selection alone.
+> **Eligibility Invariant:** Service eligibility is strictly gated by verified license, active credential status, approved scope of practice, and clinical protocol mapping-never by provider self-selection alone.
 
 ---
 
@@ -109,7 +109,7 @@ All 17 initial services must be configurable in the Admin Dashboard with name, d
 
 ### 4.5 Notifications
 - Unified notification service dispatching via Email, SMS (Kenya-capable gateway e.g., Africa's Talking), Firebase Push (FCM), and In-App WebSockets/inbox.
-- **Privacy Rule:** SMS, email subjects, and push payloads must never leak diagnoses, medications, or sensitive health details—use neutral prompts linking into authenticated views.
+- **Privacy Rule:** SMS, email subjects, and push payloads must never leak diagnoses, medications, or sensitive health details-use neutral prompts linking into authenticated views.
 
 ---
 

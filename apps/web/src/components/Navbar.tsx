@@ -35,7 +35,7 @@ export function Navbar() {
         <span className="inline-flex items-center gap-1.5">
           <PhoneCall className="h-3.5 w-3.5 text-[#19A7A0]" />
           <span>
-            Serving Nairobi • Non-emergency home care. For urgent emergencies call <strong>999 / 112 / 1199</strong>.
+            Providing Non-emergency home care. For urgent emergencies call <strong>999 / 112 / 1199</strong>.
           </span>
         </span>
       </div>

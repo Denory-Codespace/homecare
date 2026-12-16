@@ -26,7 +26,7 @@ async function bootstrap() {
   if (process.env.NODE_ENV !== 'production') {
     const config = new DocumentBuilder()
       .setTitle('HomeCare Digital Health API (Prototype)')
-      .setDescription('HomeCare Nairobi On-Demand Home Healthcare API — Zero-Budget MVP')
+      .setDescription('HomeCare Nairobi On-Demand Home Healthcare API - Zero-Budget MVP')
       .setVersion('0.1.0')
       .addBearerAuth()
       .build();

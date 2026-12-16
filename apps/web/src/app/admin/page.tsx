@@ -210,7 +210,7 @@ export default function AdminDashboardPage() {
             <Card className="space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-semibold text-[#123B65]">Simulated M-Pesa Transactions</h2>
-                <Badge tone="amber">DEMO LEDGER — NOT REAL MONEY</Badge>
+                <Badge tone="amber">DEMO LEDGER - NOT REAL MONEY</Badge>
               </div>
               {ledger.payments.map((p: any) => (
                 <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2E8F0] p-3 text-sm">

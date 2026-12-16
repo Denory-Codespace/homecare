@@ -1,6 +1,6 @@
 # Database Schema & Entity Relationship Design: HomeCare
 
-**Document Status:** Phase 1 — Draft for Review  
+**Document Status:** Phase 1 - Draft for Review  
 **Database Engine:** PostgreSQL 16+  
 **ORM & Migrations:** Prisma ORM (`apps/api/prisma/schema.prisma`)  
 **Last Updated:** 2026-12-15  
@@ -145,7 +145,7 @@ erDiagram
 | `consultations` | `id` (UUID PK), `booking_id` (FK UK), `medical_record_id` (FK), `professional_id` (FK), `chief_complaint`, `status` (`IN_PROGRESS`, `FINALIZED`, `AMENDED`), `started_at`, `finalized_at`, `created_at` | `UNIQUE(booking_id)`, `INDEX(medical_record_id, started_at DESC)` |
 | `clinical_notes` | `id` (UUID PK), `consultation_id` (FK), `author_user_id` (FK), `note_type` (`SOAP`, `NURSING`, `PHYSIO`, `ADDENDUM`), `subjective`, `objective`, `assessment`, `plan`, `version_number` (INT), `supersedes_note_id` (FK NULL), `amendment_reason` (NULL), `is_locked` (BOOL), `created_at` | `INDEX(consultation_id, version_number)` |
 | `diagnoses` | `id` (UUID PK), `consultation_id` (FK), `author_user_id` (FK), `icd10_code`, `description`, `certainty` (`WORKING`, `CONFIRMED`, `RULED_OUT`), `version_number`, `supersedes_id` (FK NULL), `created_at` | `INDEX(consultation_id)` |
-| `prescriptions` | `id` (UUID PK), `consultation_id` (FK), `medical_record_id` (FK), `prescriber_id` (FK -> `healthcare_professionals`), `prescription_number` (UK), `items` (JSONB or normalized `prescription_items` table — normalized `prescription_items` recommended), `instructions`, `status` (`ACTIVE`, `CANCELLED`, `EXPIRED`), `issued_at`, `expires_at` | `UNIQUE(prescription_number)`, `INDEX(medical_record_id, issued_at DESC)` |
+| `prescriptions` | `id` (UUID PK), `consultation_id` (FK), `medical_record_id` (FK), `prescriber_id` (FK -> `healthcare_professionals`), `prescription_number` (UK), `items` (JSONB or normalized `prescription_items` table - normalized `prescription_items` recommended), `instructions`, `status` (`ACTIVE`, `CANCELLED`, `EXPIRED`), `issued_at`, `expires_at` | `UNIQUE(prescription_number)`, `INDEX(medical_record_id, issued_at DESC)` |
 | `prescription_items` | `id` (UUID PK), `prescription_id` (FK), `drug_name`, `strength`, `dosage_form`, `dose`, `frequency`, `duration_days`, `quantity`, `notes` | `INDEX(prescription_id)` |
 | `care_plans` | `id` (UUID PK), `medical_record_id` (FK), `consultation_id` (FK NULL), `author_professional_id` (FK), `title`, `goals`, `interventions`, `start_date`, `review_date`, `status` (`ACTIVE`, `COMPLETED`, `DISCONTINUED`), `created_at` | `INDEX(medical_record_id, status)` |
 | `follow_ups` | `id` (UUID PK), `consultation_id` (FK), `patient_id` (FK), `recommended_service_id` (FK), `recommended_date`, `reason`, `resulting_booking_id` (FK NULL), `status` (`RECOMMENDED`, `BOOKED`, `COMPLETED`, `MISSED`) | `INDEX(patient_id, status)` |
@@ -160,11 +160,11 @@ erDiagram
 | `notification_preferences` | `user_id` (FK PK), `email_enabled`, `sms_enabled`, `push_enabled`, `marketing_enabled` (default false) | `PK(user_id)` |
 | `reviews` | `id` (UUID PK), `booking_id` (FK UK), `patient_id` (FK), `professional_id` (FK), `rating` (SMALLINT 1..5), `comment`, `is_published` (BOOL), `created_at` | `UNIQUE(booking_id)`, `INDEX(professional_id, is_published)` |
 | `support_tickets` | `id` (UUID PK), `ticket_number` (UK), `user_id` (FK), `booking_id` (FK NULL), `category`, `priority`, `subject`, `description`, `status` (`OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`), `assigned_admin_id` (FK NULL), `created_at`, `updated_at` | `INDEX(status, priority)` |
-| `audit_logs` | `id` (UUID PK), `actor_user_id` (FK NULL), `actor_role`, `action` (e.g., `CLINICAL_RECORD_VIEW`, `PAYMENT_REFUND_APPROVE`, `ROLE_GRANT`), `resource_type`, `resource_id`, `outcome` (`ALLOW`, `DENY`, `ERROR`), `reason`, `ip_address`, `user_agent`, `metadata` (JSONB — redacted of PHI secrets), `created_at` | `INDEX(actor_user_id, created_at DESC)`, `INDEX(resource_type, resource_id)`, `INDEX(action, created_at DESC)` |
+| `audit_logs` | `id` (UUID PK), `actor_user_id` (FK NULL), `actor_role`, `action` (e.g., `CLINICAL_RECORD_VIEW`, `PAYMENT_REFUND_APPROVE`, `ROLE_GRANT`), `resource_type`, `resource_id`, `outcome` (`ALLOW`, `DENY`, `ERROR`), `reason`, `ip_address`, `user_agent`, `metadata` (JSONB - redacted of PHI secrets), `created_at` | `INDEX(actor_user_id, created_at DESC)`, `INDEX(resource_type, resource_id)`, `INDEX(action, created_at DESC)` |
 
 ---
 
 ## 4. Data Retention & Migration Policy
 - All schema changes managed exclusively via `prisma migrate` (forward-only migrations in staging/production).
-- **Clinical & Audit Retention:** Governed by Kenyan medical record retention statutes (minimum statutory adult retention and minor-until-majority-plus-statutory-period rules—final schedule to be confirmed with Kenyan legal counsel in Phase 10).
+- **Clinical & Audit Retention:** Governed by Kenyan medical record retention statutes (minimum statutory adult retention and minor-until-majority-plus-statutory-period rules-final schedule to be confirmed with Kenyan legal counsel in Phase 10).
 - **Synthetic Data Rule:** Development and test seeds (`prisma/seed.ts`) strictly generate clearly synthetic patient profiles (`@homecare.test`, synthetic Kenyan phone ranges) with zero real patient PII/PHI.

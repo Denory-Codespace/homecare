@@ -401,7 +401,7 @@ export default function PatientPortalPage() {
             </Button>
 
             {screeningResult.blocked && (
-              <AlertBanner tone="danger" title="Booking Blocked — Seek Emergency Care Immediately">
+              <AlertBanner tone="danger" title="Booking Blocked - Seek Emergency Care Immediately">
                 <p>{screeningResult.message}</p>
                 <p className="mt-2 font-bold">Kenya Emergency Numbers: 999 / 112 / 1199</p>
               </AlertBanner>
@@ -422,7 +422,7 @@ export default function PatientPortalPage() {
 
               <Select label="Healthcare Service" value={bookServiceId} onChange={(e) => setBookServiceId(e.target.value)} required>
                 {services.map((s) => (
-                  <option key={s.id} value={s.id}>{s.name} — {formatKes(s.basePriceKes)}</option>
+                  <option key={s.id} value={s.id}>{s.name} - {formatKes(s.basePriceKes)}</option>
                 ))}
               </Select>
 
@@ -436,7 +436,7 @@ export default function PatientPortalPage() {
                 <option value="">Request Coordinator Assignment</option>
                 {providers.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.fullName} ({p.cadre}) — ~{p.distanceKm} km ({p.estimatedTravelMins}m ETA)
+                    {p.fullName} ({p.cadre}) - ~{p.distanceKm} km ({p.estimatedTravelMins}m ETA)
                   </option>
                 ))}
               </Select>
@@ -519,7 +519,7 @@ export default function PatientPortalPage() {
                     </Badge>
                     <span className="text-sm font-semibold text-[#19A7A0]">{formatKes(b.quotedPriceKes)}</span>
                   </div>
-                  <p className="font-medium text-[#172B4D]">{b.service.name} — Patient: {b.patient.fullName}</p>
+                  <p className="font-medium text-[#172B4D]">{b.service.name} - Patient: {b.patient.fullName}</p>
                   <p className="text-xs text-slate-500">
                     Scheduled: {formatDateTime(b.scheduledStartAt)} • Provider: {b.professional?.user?.fullName || 'Awaiting Coordinator Assignment'}
                   </p>
@@ -625,7 +625,7 @@ export default function PatientPortalPage() {
                       ))}
                       {c.prescriptions.map((rx: any) => (
                         <div key={rx.id} className="rounded border border-teal-200 bg-teal-50/40 p-2 text-xs">
-                          <strong>Rx {rx.prescriptionNumber}:</strong> {rx.medicationSummary} — {rx.instructions}
+                          <strong>Rx {rx.prescriptionNumber}:</strong> {rx.medicationSummary} - {rx.instructions}
                         </div>
                       ))}
                     </div>
@@ -700,7 +700,7 @@ export default function PatientPortalPage() {
                 <div>
                   <p className="font-semibold text-[#123B65]">{p.booking?.bookingReference} • {p.booking?.service?.name}</p>
                   <p className="text-xs text-slate-500">
-                    Receipt: {p.mpesaReceiptNumber || 'Pending'} • {p.provider} {p.isSimulated ? '(Simulated — Not Real Money)' : ''}
+                    Receipt: {p.mpesaReceiptNumber || 'Pending'} • {p.provider} {p.isSimulated ? '(Simulated - Not Real Money)' : ''}
                   </p>
                 </div>
                 <div className="text-right">

@@ -66,7 +66,7 @@ export class PaymentsService {
     private readonly gateway: SimulatedMpesaGateway,
     private readonly notifications: NotificationsService,
     private readonly audit: AuditService,
-  ) {}
+  ) { }
 
   async initiateStkPush(user: AuthUser, dto: InitiateStkDto) {
     const existing = await this.prisma.payment.findUnique({
@@ -177,7 +177,7 @@ export class PaymentsService {
           direction: 'CREDIT',
           amountKes: p.amountKes,
           gatewayReference: simReceipt,
-          notes: 'Simulated M-Pesa callback confirmed (DEMO ONLY — NOT REAL MONEY).',
+          notes: 'Simulated M-Pesa callback confirmed (DEMO ONLY - NOT REAL MONEY).',
         },
       });
 
@@ -320,7 +320,7 @@ export class PaymentsService {
 @ApiBearerAuth()
 @Controller('payments')
 export class PaymentsController {
-  constructor(private readonly service: PaymentsService) {}
+  constructor(private readonly service: PaymentsService) { }
 
   @Post('mpesa/stk-push')
   @Roles(UserRole.PATIENT, UserRole.CAREGIVER)
@@ -355,4 +355,4 @@ export class PaymentsController {
   providers: [PaymentsService, SimulatedMpesaGateway],
   exports: [PaymentsService],
 })
-export class PaymentsModule {}
+export class PaymentsModule { }

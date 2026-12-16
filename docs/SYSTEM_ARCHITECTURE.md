@@ -1,6 +1,6 @@
 # System Architecture: HomeCare
 
-**Document Status:** Phase 1 — Draft for Review  
+**Document Status:** Phase 1 - Draft for Review  
 **Version:** 0.1.0  
 **Last Updated:** 2026-12-15  
 

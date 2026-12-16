@@ -1,6 +1,6 @@
 # Security, Privacy & Regulatory Compliance Plan: HomeCare
 
-**Document Status:** Phase 1 — Draft for Legal, Security & Clinical Review  
+**Document Status:** Phase 1 - Draft for Legal, Security & Clinical Review  
 **Last Updated:** 2026-12-15  
 
 > **Important Compliance Disclaimer:** Implementing technical security controls does **not** constitute legal compliance or regulatory certification. Production deployment for live patient care is prohibited until all statutory registrations, Data Protection Impact Assessments (DPIAs), clinical governance sign-offs, and independent security audits are formally completed.
@@ -17,16 +17,16 @@
    - Governs digital health systems, interoperability, health data confidentiality, and **Digital Health Agency (DHA)** certification/registration requirements.
 3. **Professional & Facility Licensing Statutes:**
    - Medical Practitioners and Dentists Act (KMPDC)
-   - Nurses Act (Nursing Council of Kenya — NCK)
-   - Clinical Officers Act (Clinical Officers Council — COC)
-   - Physiotherapists Act (Physiotherapy Council of Kenya — PCK)
+   - Nurses Act (Nursing Council of Kenya - NCK)
+   - Clinical Officers Act (Clinical Officers Council - COC)
+   - Physiotherapists Act (Physiotherapy Council of Kenya - PCK)
    - Kenya Medical Laboratory Technicians and Technologists Act (KMLTTB)
-   - Pharmacy and Poisons Act (PPB) — relevant to electronic prescription standards and handling.
+   - Pharmacy and Poisons Act (PPB) - relevant to electronic prescription standards and handling.
 
 ### Controller / Processor Mapping (To Be Confirmed by Legal Counsel)
 | Entity | Expected Role | Responsibility |
 |---|---|---|
-| **HomeCare Operating Entity (Kenya Ltd — TBD)** | **Data Controller** | Determines purpose/means of platform health & operational data processing, consent collection, retention, and breach notification. |
+| **HomeCare Operating Entity (Kenya Ltd - TBD)** | **Data Controller** | Determines purpose/means of platform health & operational data processing, consent collection, retention, and breach notification. |
 | **Cloud Infrastructure & Comms Sub-processors (AWS, Africa's Talking, Google Maps, Sentry)** | **Data Processors** | Process data strictly under signed DPAs; clinical PHI must be excluded from third-party error/analytics payloads (e.g., Sentry scrubbing). |
 | **Independent/Partner Healthcare Professionals & Labs** | **Joint Controllers or Authorized Clinical Users (TBD by contract)** | Accountable for accuracy and professional ethics of clinical documentation authored under their license. |
 

@@ -1,6 +1,6 @@
 # User Workflows & State Machines: HomeCare
 
-**Document Status:** Phase 1 — Draft for Review  
+**Document Status:** Phase 1 - Draft for Review  
 **Last Updated:** 2026-12-15  
 
 ---
@@ -64,7 +64,7 @@ stateDiagram-v2
 ### Workflow B: Healthcare Professional Onboarding & Dual-Stage Verification
 1. Clinician registers via Provider Portal (`UNVERIFIED`), selects cadre (`DOCTOR`, `NURSE`, `PHYSIOTHERAPIST`, `LAB_PARTNER`).
 2. Uploads national ID, regulatory registration number (KMPDC/NCK/PCK/KMLTTB), annual practicing license, academic certificates, and indemnity proof via pre-signed S3 upload.
-3. Configures Nairobi service areas and weekly availability (draft—invisible to patients).
+3. Configures Nairobi service areas and weekly availability (draft-invisible to patients).
 4. **Stage 1 (`OPS_CHECK`):** Provider Coordinator / Operations Admin validates document completeness and legibility.
 5. **Stage 2 (`CLINICAL_CHECK`):** Clinical Supervisor verifies regulatory standing, clinical competence, and explicitly approves **eligible service codes** (`provider_service_eligibility`).
 6. Status transitions to `VERIFIED` → Provider unlocked for patient discovery & booking acceptance.

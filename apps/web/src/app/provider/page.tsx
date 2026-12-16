@@ -244,7 +244,7 @@ export default function ProviderPortalPage() {
                     <span className="font-bold text-[#123B65]">{b.bookingReference}</span>
                     <Badge tone={b.status === 'COMPLETED' ? 'green' : 'blue'}>{b.status}</Badge>
                   </div>
-                  <p className="font-medium">{b.service.name} — Patient: {b.patient.fullName}</p>
+                  <p className="font-medium">{b.service.name} - Patient: {b.patient.fullName}</p>
                   <p className="text-xs text-slate-500">
                     {formatDateTime(b.scheduledStartAt)} • {b.address.estateArea}, {b.address.subCounty} • Reason: {b.reasonForVisit}
                   </p>
@@ -387,7 +387,7 @@ export default function ProviderPortalPage() {
           <h2 className="font-semibold text-[#123B65]">Submitted Qualifications & Approved Service Scope</h2>
           {profile?.qualifications?.map((q: any) => (
             <div key={q.id} className="rounded-lg border border-[#E2E8F0] p-3 text-sm">
-              <strong>{q.regulatoryBody} — {q.registrationNumber}</strong> ({q.specialization}) • Status: <Badge tone="teal">{q.status}</Badge>
+              <strong>{q.regulatoryBody} - {q.registrationNumber}</strong> ({q.specialization}) • Status: <Badge tone="teal">{q.status}</Badge>
             </div>
           ))}
           <div>

@@ -70,7 +70,7 @@ export default function RegisterPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#123B65]">Create Your HomeCare Account</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Prototype environment — register using synthetic test details only.
+            Prototype environment - register using synthetic test details only.
           </p>
         </div>
 
@@ -78,18 +78,16 @@ export default function RegisterPage() {
           <button
             type="button"
             onClick={() => setTab('PATIENT')}
-            className={`flex-1 rounded-md py-2 text-sm font-semibold transition ${
-              tab === 'PATIENT' ? 'bg-white text-[#123B65] shadow-sm' : 'text-slate-600'
-            }`}
+            className={`flex-1 rounded-md py-2 text-sm font-semibold transition ${tab === 'PATIENT' ? 'bg-white text-[#123B65] shadow-sm' : 'text-slate-600'
+              }`}
           >
             Patient / Caregiver
           </button>
           <button
             type="button"
             onClick={() => setTab('PROVIDER')}
-            className={`flex-1 rounded-md py-2 text-sm font-semibold transition ${
-              tab === 'PROVIDER' ? 'bg-white text-[#123B65] shadow-sm' : 'text-slate-600'
-            }`}
+            className={`flex-1 rounded-md py-2 text-sm font-semibold transition ${tab === 'PROVIDER' ? 'bg-white text-[#123B65] shadow-sm' : 'text-slate-600'
+              }`}
           >
             Healthcare Professional
           </button>

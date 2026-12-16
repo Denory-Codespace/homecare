@@ -1,8 +1,8 @@
-# HomeCare — Healthcare at Your Doorstep
+# HomeCare - Healthcare at Your Doorstep
 
 An integrated, commercial-grade digital home healthcare delivery and clinical coordination platform designed for Kenya (launching in Nairobi County, architected for multi-county and regional African expansion).
 
-> **Project Phase:** Phase 1 — Discovery, Architecture & Documentation (Pending Stakeholder Review)  
+> **Project Phase:** Phase 1 - Discovery, Architecture & Documentation (Pending Stakeholder Review)  
 > **Important Notice:** No application code has been written yet. Production clinical use is prohibited until all regulatory approvals (ODPC/DPA 2019, Digital Health Act 2023 / DHA certification), clinical protocol sign-offs, and independent security reviews are completed.
 
 ---
@@ -47,11 +47,11 @@ An integrated, commercial-grade digital home healthcare delivery and clinical co
 | [TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) | Unit, integration, E2E, mobile, and security test matrix |
 
 ### Governance & Status Tracking
-- [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) — Current milestone & module completion matrix
-- [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md) — Architecture Decision Records (ADRs)
-- [KNOWN_ISSUES.md](KNOWN_ISSUES.md) — Active environmental limitations, risks, and open defects
-- [CHANGELOG.md](CHANGELOG.md) — Milestone release history
-- [.env.example](.env.example) — Required environment variable contract (no secrets)
+- [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) - Current milestone & module completion matrix
+- [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md) - Architecture Decision Records (ADRs)
+- [KNOWN_ISSUES.md](KNOWN_ISSUES.md) - Active environmental limitations, risks, and open defects
+- [CHANGELOG.md](CHANGELOG.md) - Milestone release history
+- [.env.example](.env.example) - Required environment variable contract (no secrets)
 
 ---
 

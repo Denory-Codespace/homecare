@@ -83,7 +83,7 @@ export class BookingsService {
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
     private readonly audit: AuditService,
-  ) {}
+  ) { }
 
   async createBooking(user: AuthUser, dto: CreateBookingDto) {
     if (!dto.redFlagScreeningPassed) {
@@ -320,7 +320,7 @@ export class BookingsService {
       eventType: dto.decision === 'ACCEPT' ? 'BOOKING_ACCEPTED' : 'BOOKING_REJECTED',
       title:
         dto.decision === 'ACCEPT'
-          ? `Booking ${booking.bookingReference} Accepted — Complete Payment`
+          ? `Booking ${booking.bookingReference} Accepted - Complete Payment`
           : `Booking ${booking.bookingReference} Declined`,
       bodySanitized:
         dto.decision === 'ACCEPT'
@@ -429,7 +429,7 @@ export class BookingsService {
 @ApiBearerAuth()
 @Controller('bookings')
 export class BookingsController {
-  constructor(private readonly service: BookingsService) {}
+  constructor(private readonly service: BookingsService) { }
 
   @Post()
   @Roles(UserRole.PATIENT, UserRole.CAREGIVER)
@@ -465,4 +465,4 @@ export class BookingsController {
   providers: [BookingsService],
   exports: [BookingsService],
 })
-export class BookingsModule {}
+export class BookingsModule { }

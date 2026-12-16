@@ -1,6 +1,6 @@
 # Development Roadmap & Milestone Plan: HomeCare
 
-**Document Status:** Phase 1 — For Stakeholder Approval  
+**Document Status:** Phase 1 - For Stakeholder Approval  
 **Methodology:** Milestone-driven incremental delivery (10 Phases)  
 **Last Updated:** 2026-12-15  
 

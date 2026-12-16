@@ -1,6 +1,6 @@
 # Testing & Quality Assurance Strategy: HomeCare
 
-**Document Status:** Phase 1 — Draft for Review  
+**Document Status:** Phase 1 - Draft for Review  
 **Last Updated:** 2026-12-15  
 
 ---

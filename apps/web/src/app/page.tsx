@@ -50,14 +50,14 @@ export default function HomePage() {
 
         <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
           <div className="max-w-2xl space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold tracking-wide text-[#7ef3ec] backdrop-blur">
+            {/* <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold tracking-wide text-[#7ef3ec] backdrop-blur">
               <MapPin className="h-3.5 w-3.5" /> Nairobi County, Kenya
-            </span>
+            </span> */}
             <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
               Healthcare at Your Doorstep.
             </h1>
             <p className="text-lg text-slate-200">
-              Book verified doctors, nurses, and physiotherapists directly to your home—skip hospital queues and Nairobi traffic.
+              Book verified doctors, nurses, and physiotherapists directly to your home-skip hospital queues and Nairobi traffic.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link href="/patient">
