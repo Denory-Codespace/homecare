@@ -3,18 +3,18 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Lock, Sparkles } from 'lucide-react';
+import { KeyRound, Lock } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { SessionUser, useAuth } from '@/lib/auth-context';
 import { AlertBanner, Button, Card, Input } from '@/components/ui';
 
 const DEMO_ACCOUNTS = [
   { label: 'Patient (Amara Njoroge)', email: 'amara.patient@homecare.test', route: '/patient' },
-  { label: 'Verified Doctor (Dr. Wanjiku)', email: 'dr.wanjiku@homecare.test', route: '/provider' },
-  { label: 'Verified Nurse (Grace Omondi)', email: 'nurse.omondi@homecare.test', route: '/provider' },
-  { label: 'Operations Admin (Verify & Assign)', email: 'ops.admin@homecare.test', route: '/admin' },
-  { label: 'Finance Admin (M-Pesa Ledger)', email: 'finance.admin@homecare.test', route: '/admin' },
-  { label: 'Clinical Supervisor (Clinical Oversight)', email: 'clinical.supervisor@homecare.test', route: '/admin' },
+  { label: 'Doctor (Dr. Wanjiku)', email: 'dr.wanjiku@homecare.test', route: '/provider' },
+  { label: 'Registered Nurse (Grace Omondi)', email: 'nurse.omondi@homecare.test', route: '/provider' },
+  { label: 'Operations Admin', email: 'ops.admin@homecare.test', route: '/admin' },
+  { label: 'Finance Admin', email: 'finance.admin@homecare.test', route: '/admin' },
+  { label: 'Clinical Supervisor', email: 'clinical.supervisor@homecare.test', route: '/admin' },
 ];
 
 export default function LoginPage() {
@@ -55,7 +55,7 @@ export default function LoginPage() {
       <Card className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-[#123B65]">Sign In to HomeCare</h1>
-          <p className="mt-1 text-sm text-slate-600">Access your Patient, Healthcare Professional, or Admin workspace.</p>
+          <p className="mt-1 text-sm text-slate-600">Access your Patient, Clinician, or Operations portal.</p>
         </div>
 
         {error && <AlertBanner tone="danger">{error}</AlertBanner>}
@@ -91,19 +91,18 @@ export default function LoginPage() {
         <p className="text-center text-sm text-slate-600">
           New to HomeCare?{' '}
           <Link href="/auth/register" className="font-semibold text-[#246BCE] hover:underline">
-            Register an Account
+            Create an Account
           </Link>
         </p>
       </Card>
 
       <Card className="space-y-4 bg-[#F5F8FC]">
         <div className="flex items-center gap-2 text-[#123B65]">
-          <Sparkles className="h-5 w-5 text-[#19A7A0]" />
-          <h2 className="text-lg font-semibold">Pitch Demo: Quick Synthetic Login</h2>
+          <KeyRound className="h-5 w-5 text-[#19A7A0]" />
+          <h2 className="text-lg font-semibold">Demo Workspace Accounts</h2>
         </div>
         <p className="text-xs text-slate-600">
-          Use these pre-seeded synthetic Kenyan accounts (password: <code>HomeCareDemo!2026</code>) to demonstrate all
-          portals immediately.
+          One-click sign-in for seeded test roles (password: <code>HomeCareDemo!2026</code>).
         </p>
         <div className="grid gap-2.5">
           {DEMO_ACCOUNTS.map((acc) => (

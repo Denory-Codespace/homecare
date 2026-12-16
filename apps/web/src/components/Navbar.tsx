@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { HeartPulse, LogOut, Menu, ShieldAlert, User, X } from 'lucide-react';
+import { HeartPulse, LogOut, Menu, PhoneCall, User, X } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { Badge, Button } from './ui';
 
@@ -23,26 +23,25 @@ export function Navbar() {
 
   const navLinks = [
     { href: '/services', label: 'Services' },
-    { href: '/providers', label: 'Find Professionals' },
+    { href: '/providers', label: 'Clinicians' },
     { href: '/how-it-works', label: 'How It Works' },
     { href: '/about', label: 'About' },
-    { href: '/contact', label: 'Contact & Emergency' },
+    { href: '/contact', label: 'Contact' },
   ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/95 backdrop-blur">
-      <div className="bg-[#123B65] px-4 py-1.5 text-center text-xs text-white">
+      <div className="bg-[#123B65] px-4 py-1.5 text-center text-xs text-slate-100">
         <span className="inline-flex items-center gap-1.5">
-          <ShieldAlert className="h-3.5 w-3.5 text-[#19A7A0]" />
+          <PhoneCall className="h-3.5 w-3.5 text-[#19A7A0]" />
           <span>
-            <strong>Non-Emergency Platform (MVP Prototype):</strong> For medical emergencies in Kenya, call{' '}
-            <strong>999 / 112 / 1199</strong> immediately. Synthetic demo data only.
+            Serving Nairobi • Non-emergency home care. For urgent emergencies call <strong>999 / 112 / 1199</strong>.
           </span>
         </span>
       </div>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#246BCE] text-white">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#246BCE] text-white shadow-sm">
             <HeartPulse className="h-5 w-5" />
           </div>
           <div>
@@ -91,7 +90,7 @@ export function Navbar() {
                 <Button size="sm" variant="outline">Sign In</Button>
               </Link>
               <Link href="/auth/register">
-                <Button size="sm" variant="primary">Get Started</Button>
+                <Button size="sm" variant="primary">Book a Visit</Button>
               </Link>
             </>
           )}
@@ -118,7 +117,7 @@ export function Navbar() {
             {user ? (
               <>
                 <Link href={portalHref} onClick={() => setOpen(false)}>
-                  <Button className="w-full" size="sm">Open {user.role} Portal</Button>
+                  <Button className="w-full" size="sm">Open Portal</Button>
                 </Link>
                 <Button className="w-full" size="sm" variant="outline" onClick={() => { logout(); setOpen(false); router.push('/'); }}>
                   Sign Out

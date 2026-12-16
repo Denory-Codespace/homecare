@@ -3,31 +3,37 @@ import { Button, Card } from '@/components/ui';
 
 export default function HowItWorksPage() {
   const steps = [
-    { step: '01', title: 'Register & Set Home Location', desc: 'Create a patient or caregiver account, add dependants, and pin your Nairobi home address on OpenStreetMap.' },
-    { step: '02', title: 'Safety Screening & Service Selection', desc: 'Choose from 17 clinical services and complete our quick red-flag emergency safety check.' },
-    { step: '03', title: 'Select a Verified Professional', desc: 'Browse KMPDC/NCK/PCK-verified clinicians near your sub-county and request a time slot.' },
-    { step: '04', title: 'Accept & Simulated M-Pesa Checkout', desc: 'Once the provider accepts, confirm your visit via M-Pesa checkout (simulated in this MVP).' },
-    { step: '05', title: 'Home Visit & Clinical Record', desc: 'Track provider arrival, receive care, and access your vitals, notes, prescriptions, and follow-up plan.' },
+    { step: '01', title: 'Pin Your Home', desc: 'Select Westlands, Kilimani, Karen, or pin any Nairobi address on the map.' },
+    { step: '02', title: 'Choose Service & Safety Check', desc: 'Pick from 17 services and complete a quick safety check.' },
+    { step: '03', title: 'Confirm via M-Pesa', desc: 'Once your clinician accepts, complete checkout and track arrival.' },
+    { step: '04', title: 'Care & Records', desc: 'Receive your visit and view vitals, notes, and prescriptions online.' },
   ];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 px-4 py-12 sm:px-6">
-      <div>
-        <h1 className="text-3xl font-bold text-[#123B65]">How HomeCare Works</h1>
-        <p className="mt-2 text-slate-600">A transparent, medically accountable workflow from booking to follow-up.</p>
+    <div className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6">
+      <div className="grid items-center gap-8 md:grid-cols-2">
+        <div>
+          <h1 className="text-3xl font-bold text-[#123B65]">How HomeCare Works</h1>
+          <p className="mt-2 text-slate-600">Four simple steps from request to follow-up care.</p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            {steps.map((s) => (
+              <Card key={s.step} className="p-4">
+                <span className="text-xs font-bold text-[#19A7A0]">STEP {s.step}</span>
+                <h2 className="mt-1 font-semibold text-[#123B65]">{s.title}</h2>
+                <p className="mt-1 text-xs text-slate-600">{s.desc}</p>
+              </Card>
+            ))}
+          </div>
+          <div className="mt-6">
+            <Link href="/patient"><Button size="lg">Book a Visit</Button></Link>
+          </div>
+        </div>
+        <img
+          src="/images/physio-care.jpg"
+          alt="Physiotherapist guiding home rehabilitation"
+          className="h-96 w-full rounded-2xl border border-[#E2E8F0] object-cover shadow-sm"
+        />
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
-        {steps.map((s) => (
-          <Card key={s.step} className="space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#19A7A0]">Step {s.step}</span>
-            <h2 className="text-lg font-semibold text-[#123B65]">{s.title}</h2>
-            <p className="text-sm text-slate-600">{s.desc}</p>
-          </Card>
-        ))}
-      </div>
-      <Link href="/auth/login">
-        <Button size="lg">Try the Interactive Demo Workflow</Button>
-      </Link>
     </div>
   );
 }

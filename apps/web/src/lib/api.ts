@@ -1,5 +1,25 @@
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+function resolveApiBaseUrl(): string {
+  // Server-side calls inside Vercel Services use the injected API_URL binding
+  if (typeof window === 'undefined') {
+    if (process.env.API_URL) {
+      return new URL('/api/v1', process.env.API_URL).toString().replace(/\/$/, '');
+    }
+    return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+  }
+
+  // Client-side browser calls
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+
+  // In local two-terminal dev (web on :3000, api on :4000), route directly to :4000
+  if (window.location.hostname === 'localhost' && window.location.port === '3000') {
+    return 'http://localhost:4000/api/v1';
+  }
+
+  // On Vercel (or vercel dev), /api/* rewrites to the api service on the same origin
+  return '/api/v1';
+}
 
 export class ApiError extends Error {
   constructor(
@@ -22,7 +42,8 @@ export async function apiFetch<T>(
     headers.set('Authorization', `Bearer ${options.token}`);
   }
 
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await fetch(`${baseUrl}${path}`, {
     ...options,
     headers,
     cache: 'no-store',

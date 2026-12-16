@@ -24,10 +24,11 @@ export default function ContactPage() {
           </ul>
         </Card>
         <Card className="space-y-3">
-          <h2 className="font-semibold text-[#123B65]">HomeCare Support (Prototype Desk)</h2>
+          <h2 className="font-semibold text-[#123B65]">HomeCare Support Desk</h2>
           <p className="text-sm text-slate-600">Email: support@homecare.test</p>
-          <p className="text-sm text-slate-600">Phone: +254 700 000 000 (Demo)</p>
+          <p className="text-sm text-slate-600">Phone: +254 700 000 000</p>
           <p className="text-sm text-slate-600">Hours: Monday – Sunday, 07:00 – 21:00 EAT</p>
+          <p className="text-xs text-slate-400">Platform by Denory Codespace</p>
         </Card>
       </div>
     </div>
