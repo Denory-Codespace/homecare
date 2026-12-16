@@ -10,8 +10,8 @@ export interface StorageSaveResult {
 @Injectable()
 export class LocalStorageService {
   private readonly baseDir = path.resolve(
-    process.cwd(),
-    process.env.LOCAL_STORAGE_DIR || './uploads/synthetic-docs',
+    process.env.LOCAL_STORAGE_DIR ||
+      (process.env.VERCEL ? '/tmp/homecare-synthetic-docs' : './uploads/synthetic-docs'),
   );
 
   saveTextOrBase64(subFolder: string, safeFileName: string, contentBase64OrText: string): StorageSaveResult {

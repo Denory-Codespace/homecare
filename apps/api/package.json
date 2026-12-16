@@ -10,6 +10,8 @@
     "prisma:push": "prisma db push",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "ts-node prisma/seed.ts",
+    "db:push:supabase": "prisma db push --schema=prisma/schema.postgresql.prisma",
+    "db:seed:supabase": "prisma generate --schema=prisma/schema.postgresql.prisma && ts-node prisma/seed.ts",
     "test": "jest",
     "test:e2e": "jest --config ./test/jest-e2e.json"
   },

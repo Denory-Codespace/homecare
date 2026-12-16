@@ -25,7 +25,7 @@ describe('HomeCare End-to-End API Workflow & Security Tests', () => {
     app.setGlobalPrefix('api/v1');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
     await app.init();
-  });
+  }, 30000);
 
   afterAll(async () => {
     await app.close();

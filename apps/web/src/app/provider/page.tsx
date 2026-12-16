@@ -1,9 +1,12 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { Check, ClipboardList, ShieldAlert, ShieldCheck, Stethoscope, X } from 'lucide-react';
+import { Check, ClipboardList, Navigation, ShieldAlert, ShieldCheck, Stethoscope, X } from 'lucide-react';
 import { apiFetch, formatDateTime } from '@/lib/api';
+
+const VisitTrackingMap = dynamic(() => import('@/components/VisitTrackingMap'), { ssr: false });
 import { useAuth } from '@/lib/auth-context';
 import {
   AlertBanner,
@@ -24,6 +27,7 @@ export default function ProviderPortalPage() {
   const [bookings, setBookings] = useState<any[]>([]);
   const [services, setServices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [busyAction, setBusyAction] = useState(false);
   const [feedback, setFeedback] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
 
   // Clinical workspace state
@@ -85,6 +89,7 @@ export default function ProviderPortalPage() {
   }
 
   const respondBooking = async (bookingId: string, decision: 'ACCEPT' | 'REJECT') => {
+    setBusyAction(true);
     try {
       await apiFetch(`/bookings/${bookingId}/respond`, {
         method: 'POST',
@@ -92,22 +97,27 @@ export default function ProviderPortalPage() {
         body: JSON.stringify({ decision }),
       });
       setFeedback({ tone: 'success', text: `Booking ${decision === 'ACCEPT' ? 'accepted' : 'declined'}.` });
-      loadData();
+      await loadData();
     } catch (e) {
       setFeedback({ tone: 'danger', text: (e as Error).message });
+    } finally {
+      setBusyAction(false);
     }
   };
 
   const progressBooking = async (bookingId: string, toStatus: string) => {
+    setBusyAction(true);
     try {
       await apiFetch(`/bookings/${bookingId}/status`, {
         method: 'PATCH',
         token,
         body: JSON.stringify({ toStatus }),
       });
-      loadData();
+      await loadData();
     } catch (e) {
       setFeedback({ tone: 'danger', text: (e as Error).message });
+    } finally {
+      setBusyAction(false);
     }
   };
 
@@ -235,43 +245,94 @@ export default function ProviderPortalPage() {
       {tab === 'appointments' && (
         <div className="space-y-4">
           {bookings.length === 0 ? (
-            <EmptyState title="No assigned visits yet" description="New patient requests will appear here once submitted." />
+            <EmptyState title="No assigned visits yet" description="New patient requests will appear here." />
           ) : (
             bookings.map((b) => (
-              <Card key={b.id} className="flex flex-wrap items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-[#123B65]">{b.bookingReference}</span>
-                    <Badge tone={b.status === 'COMPLETED' ? 'green' : 'blue'}>{b.status}</Badge>
+              <Card key={b.id} className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-[#123B65]">{b.bookingReference}</span>
+                      <Badge tone={b.status === 'COMPLETED' ? 'green' : 'blue'}>{b.status}</Badge>
+                    </div>
+                    <p className="font-medium">{b.service.name} • Patient: {b.patient.fullName}</p>
+                    <p className="text-xs text-slate-500">
+                      {formatDateTime(b.scheduledStartAt)} • {b.address.streetAddress}, {b.address.estateArea} ({b.address.subCounty})
+                    </p>
                   </div>
-                  <p className="font-medium">{b.service.name} - Patient: {b.patient.fullName}</p>
-                  <p className="text-xs text-slate-500">
-                    {formatDateTime(b.scheduledStartAt)} • {b.address.estateArea}, {b.address.subCounty} • Reason: {b.reasonForVisit}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {(b.status === 'PENDING_ACCEPTANCE' || b.status === 'ASSIGNED') && (
-                    <>
-                      <Button size="sm" variant="secondary" onClick={() => respondBooking(b.id, 'ACCEPT')}>
-                        <Check className="h-4 w-4" /> Accept
+                  <div className="flex flex-wrap gap-2">
+                    {(b.status === 'PENDING_ACCEPTANCE' || b.status === 'ASSIGNED') && (
+                      <>
+                        <Button size="sm" variant="secondary" loading={busyAction} onClick={() => respondBooking(b.id, 'ACCEPT')}>
+                          <Check className="h-4 w-4" /> Accept
+                        </Button>
+                        <Button size="sm" variant="danger" loading={busyAction} onClick={() => respondBooking(b.id, 'REJECT')}>
+                          <X className="h-4 w-4" /> Decline
+                        </Button>
+                      </>
+                    )}
+                    {b.status === 'CONFIRMED' && (
+                      <Button size="sm" loading={busyAction} onClick={() => progressBooking(b.id, 'EN_ROUTE')}>Start Travel (En Route)</Button>
+                    )}
+                    {b.status === 'EN_ROUTE' && (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          loading={busyAction}
+                          onClick={() => {
+                            setBusyAction(true);
+                            const sendLoc = async (lat: number, lng: number) => {
+                              try {
+                                await apiFetch('/provider/location', {
+                                  method: 'PUT',
+                                  token,
+                                  body: JSON.stringify({ latitude: lat, longitude: lng }),
+                                });
+                                setFeedback({ tone: 'success', text: 'Live location updated for patient tracking.' });
+                                await loadData();
+                              } finally {
+                                setBusyAction(false);
+                              }
+                            };
+                            if (navigator.geolocation) {
+                              navigator.geolocation.getCurrentPosition(
+                                (pos) => sendLoc(pos.coords.latitude, pos.coords.longitude),
+                                () => sendLoc((b.address.latitude + (profile?.baseLatitude ?? -1.2921)) / 2, (b.address.longitude + (profile?.baseLongitude ?? 36.8219)) / 2),
+                              );
+                            } else {
+                              sendLoc((b.address.latitude + (profile?.baseLatitude ?? -1.2921)) / 2, (b.address.longitude + (profile?.baseLongitude ?? 36.8219)) / 2);
+                            }
+                          }}
+                        >
+                          <Navigation className="h-4 w-4" /> Share Live GPS
+                        </Button>
+                        <Button size="sm" loading={busyAction} onClick={() => progressBooking(b.id, 'ARRIVED')}>Mark Arrived</Button>
+                      </>
+                    )}
+                    {['ARRIVED', 'IN_PROGRESS', 'CONFIRMED', 'COMPLETED'].includes(b.status) && (
+                      <Button size="sm" variant="outline" onClick={() => openClinicalWorkspace(b)}>
+                        Clinical Workspace
                       </Button>
-                      <Button size="sm" variant="danger" onClick={() => respondBooking(b.id, 'REJECT')}>
-                        <X className="h-4 w-4" /> Decline
-                      </Button>
-                    </>
-                  )}
-                  {b.status === 'CONFIRMED' && (
-                    <Button size="sm" onClick={() => progressBooking(b.id, 'EN_ROUTE')}>Start Travel (En Route)</Button>
-                  )}
-                  {b.status === 'EN_ROUTE' && (
-                    <Button size="sm" onClick={() => progressBooking(b.id, 'ARRIVED')}>Mark Arrived</Button>
-                  )}
-                  {['ARRIVED', 'IN_PROGRESS', 'CONFIRMED', 'COMPLETED'].includes(b.status) && (
-                    <Button size="sm" variant="outline" onClick={() => openClinicalWorkspace(b)}>
-                      Open Clinical Workspace
-                    </Button>
-                  )}
+                    )}
+                  </div>
                 </div>
+
+                {b.address && ['CONFIRMED', 'EN_ROUTE', 'ARRIVED', 'IN_PROGRESS'].includes(b.status) && (
+                  <div className="border-t border-[#E2E8F0] pt-3">
+                    <p className="mb-2 text-xs font-semibold text-[#123B65]">
+                      Patient Home Pin • {b.address.streetAddress} {b.address.landmark ? `(Landmark: ${b.address.landmark})` : ''}
+                    </p>
+                    <VisitTrackingMap
+                      patientLat={b.address.latitude}
+                      patientLng={b.address.longitude}
+                      patientLabel={`${b.patient.fullName} - ${b.address.streetAddress}`}
+                      providerLat={profile?.currentLat ?? profile?.baseLatitude}
+                      providerLng={profile?.currentLng ?? profile?.baseLongitude}
+                      providerLabel={user.fullName}
+                    />
+                  </div>
+                )}
               </Card>
             ))
           )}

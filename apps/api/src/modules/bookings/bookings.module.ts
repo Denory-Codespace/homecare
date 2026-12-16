@@ -265,10 +265,22 @@ export class BookingsService {
       include: {
         service: true,
         patient: { select: { id: true, fullName: true, isDependant: true } },
-        professional: { include: { user: { select: { fullName: true } } } },
+        professional: {
+          select: {
+            id: true,
+            cadre: true,
+            baseLatitude: true,
+            baseLongitude: true,
+            currentLat: true,
+            currentLng: true,
+            locationUpdatedAt: true,
+            user: { select: { fullName: true } },
+          },
+        },
         address: true,
         payments: { orderBy: { createdAt: 'desc' }, take: 1 },
         consultation: { select: { id: true, status: true } },
+        statusHistory: { orderBy: { createdAt: 'desc' }, take: 5 },
         review: true,
       },
       orderBy: { createdAt: 'desc' },
@@ -382,8 +394,21 @@ export class BookingsService {
       eventType: 'BOOKING_STATUS_UPDATED',
       title: `Booking ${booking.bookingReference}: ${dto.toStatus}`,
       bodySanitized: `Your appointment status is now ${dto.toStatus.replace(/_/g, ' ')}.`,
-      actionUrl: '/patient/appointments',
+      actionUrl: '/patient',
     });
+
+    if (booking.professionalId) {
+      const prof = await this.prisma.healthcareProfessional.findUnique({ where: { id: booking.professionalId } });
+      if (prof && prof.userId !== user.sub) {
+        await this.notifications.notifyUser({
+          userId: prof.userId,
+          eventType: 'BOOKING_STATUS_UPDATED',
+          title: `Visit ${booking.bookingReference}: ${dto.toStatus}`,
+          bodySanitized: `Visit status updated to ${dto.toStatus.replace(/_/g, ' ')}.`,
+          actionUrl: '/provider',
+        });
+      }
+    }
 
     return updated;
   }

@@ -4,20 +4,21 @@ import './globals.css';
 import { AuthProvider } from '@/lib/auth-context';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { TopProgressBar } from '@/components/TopProgressBar';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
   title: 'HomeCare - Healthcare at Your Doorstep',
-  description:
-    'On-demand home healthcare management and digital clinical coordination platform for Nairobi, Kenya.',
+  description: 'Verified doctors, nurses, and physiotherapists delivering home care across Nairobi, Kenya.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable}>
-      <body className="flex min-h-screen flex-col font-sans antialiased">
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
+      <body className="flex min-h-screen flex-col font-sans antialiased" suppressHydrationWarning>
         <AuthProvider>
+          <TopProgressBar />
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />

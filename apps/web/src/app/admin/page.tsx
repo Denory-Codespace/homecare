@@ -109,9 +109,8 @@ export default function AdminDashboardPage() {
         <Badge tone="teal"><Lock className="mr-1 h-3 w-3" /> Least-Privilege Mode</Badge>
       </div>
 
-      <AlertBanner tone="info" title="Privacy Boundary Active">
-        Operations and Finance Administrators cannot query patient clinical notes, diagnoses, or prescriptions. All
-        sensitive actions are logged in the immutable audit trail.
+      <AlertBanner tone="info" title="Clinical Privacy Enforced">
+        Admin accounts manage operations and payments only-medical records stay restricted to clinicians.
       </AlertBanner>
 
       <div className="flex flex-wrap gap-2 border-b border-[#E2E8F0] pb-3">
@@ -138,7 +137,7 @@ export default function AdminDashboardPage() {
           <StatCard label="Registered Patients" value={analytics.totalPatients} icon={<Users className="h-5 w-5" />} />
           <StatCard label="Verified Providers" value={analytics.activeProviders} hint={`${analytics.pendingVerifications} pending`} icon={<ShieldCheck className="h-5 w-5" />} />
           <StatCard label="Total Bookings" value={analytics.totalBookings} hint={`${analytics.completedBookings} completed`} icon={<Calendar className="h-5 w-5" />} />
-          <StatCard label="Simulated Revenue" value={formatKes(analytics.totalRevenueKes)} hint={`Commission: ${formatKes(analytics.totalCommissionKes)}`} icon={<CreditCard className="h-5 w-5" />} />
+          <StatCard label="Revenue (Sandbox)" value={formatKes(analytics.totalRevenueKes)} hint={`Commission: ${formatKes(analytics.totalCommissionKes)}`} icon={<CreditCard className="h-5 w-5" />} />
         </div>
       )}
 

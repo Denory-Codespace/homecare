@@ -139,6 +139,9 @@ model HealthcareProfessional {
   isAcceptingBookings Boolean   @default(true)
   baseLatitude        Float     @default(-1.2921)
   baseLongitude       Float     @default(36.8219)
+  currentLat          Float?
+  currentLng          Float?
+  locationUpdatedAt   DateTime?
   ratingAvg           Float     @default(0)
   ratingCount         Int       @default(0)
   verifiedAt          DateTime?

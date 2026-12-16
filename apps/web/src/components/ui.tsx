@@ -6,16 +6,20 @@ export function Button({
   children,
   variant = 'primary',
   size = 'md',
+  loading = false,
+  disabled,
   className,
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost' | 'white';
   size?: 'sm' | 'md' | 'lg';
+  loading?: boolean;
 }) {
   const variants = {
     primary: 'bg-[#246BCE] text-white hover:bg-[#123B65] focus:ring-[#246BCE]',
     secondary: 'bg-[#19A7A0] text-white hover:bg-[#13857f] focus:ring-[#19A7A0]',
     outline: 'border border-[#E2E8F0] bg-white text-[#172B4D] hover:bg-[#F5F8FC] focus:ring-[#246BCE]',
+    white: 'bg-white text-[#123B65] hover:bg-slate-100 focus:ring-white shadow-sm',
     danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-600',
     ghost: 'text-[#172B4D] hover:bg-slate-100 focus:ring-[#246BCE]',
   };
@@ -26,14 +30,16 @@ export function Button({
   };
   return (
     <button
+      disabled={disabled || loading}
       className={clsx(
-        'inline-flex items-center justify-center gap-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center gap-2 rounded-lg transition-all active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed',
         variants[variant],
         sizes[size],
         className,
       )}
       {...props}
     >
+      {loading && <Loader2 className="h-4 w-4 animate-spin" />}
       {children}
     </button>
   );

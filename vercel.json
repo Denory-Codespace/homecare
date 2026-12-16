@@ -4,11 +4,12 @@
     "api": {
       "root": "apps/api",
       "framework": "nestjs",
-      "buildCommand": "npx prisma generate && npm run build"
+      "buildCommand": "cd ../.. && npm --workspace=@homecare/shared-types run build && cd apps/api && npx prisma generate --schema=prisma/schema.postgresql.prisma && npm run build"
     },
     "web": {
       "root": "apps/web",
       "framework": "nextjs",
+      "buildCommand": "cd ../.. && npm --workspace=@homecare/shared-types run build && cd apps/web && npm run build",
       "bindings": [
         {
           "type": "service",

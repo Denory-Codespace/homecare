@@ -47,6 +47,14 @@ export class UpdateServiceAreaDto {
   radiusKm!: number;
 }
 
+export class UpdateLiveLocationDto {
+  @IsNumber()
+  latitude!: number;
+
+  @IsNumber()
+  longitude!: number;
+}
+
 @Injectable()
 export class ProvidersService {
   constructor(private readonly prisma: PrismaService) {}
@@ -63,9 +71,9 @@ export class ProvidersService {
       },
       include: {
         user: { select: { fullName: true } },
-        qualifications: { where: { status: 'APPROVED' }, select: { regulatoryBody: true, specialization: true } },
+        qualifications: { where: { status: 'APPROVED' }, select: { regulatoryBody: true, registrationNumber: true, specialization: true } },
         serviceAreas: { where: { isActive: true }, select: { county: true, subCounty: true, centerLat: true, centerLng: true, radiusKm: true } },
-        serviceEligibility: { select: { serviceId: true } },
+        serviceEligibility: { include: { service: { select: { id: true, name: true, basePriceKes: true } } } },
         availabilities: { where: { isBlocked: false }, select: { dayOfWeek: true, startTime: true, endTime: true } },
       },
     });
@@ -75,7 +83,9 @@ export class ProvidersService {
 
     return professionals
       .map((p) => {
-        const distanceKm = haversineKm(userLat, userLng, p.baseLatitude, p.baseLongitude);
+        const lat = p.currentLat ?? p.baseLatitude;
+        const lng = p.currentLng ?? p.baseLongitude;
+        const distanceKm = haversineKm(userLat, userLng, lat, lng);
         const estimatedTravelMins = Math.max(15, Math.round(distanceKm * 3.5));
         return {
           id: p.id,
@@ -85,6 +95,8 @@ export class ProvidersService {
           yearsExperience: p.yearsExperience,
           ratingAvg: p.ratingAvg,
           ratingCount: p.ratingCount,
+          baseLatitude: p.baseLatitude,
+          baseLongitude: p.baseLongitude,
           qualifications: p.qualifications,
           serviceAreas: p.serviceAreas.map((sa) => ({
             county: sa.county,
@@ -92,6 +104,7 @@ export class ProvidersService {
             radiusKm: sa.radiusKm,
           })),
           eligibleServiceIds: p.serviceEligibility.map((e) => e.serviceId),
+          services: p.serviceEligibility.map((e) => e.service),
           availabilities: p.availabilities,
           distanceKm,
           estimatedTravelMins,
@@ -162,6 +175,16 @@ export class ProvidersService {
       },
     });
   }
+
+  async updateLiveLocation(userId: string, lat: number, lng: number) {
+    const prof = await this.prisma.healthcareProfessional.findUnique({ where: { userId } });
+    if (!prof) throw new NotFoundException('Provider profile not found');
+    return this.prisma.healthcareProfessional.update({
+      where: { id: prof.id },
+      data: { currentLat: lat, currentLng: lng, locationUpdatedAt: new Date() },
+      select: { id: true, currentLat: true, currentLng: true, locationUpdatedAt: true },
+    });
+  }
 }
 
 @ApiTags('Providers')
@@ -204,6 +227,13 @@ export class ProvidersController {
   @Put('provider/service-area')
   updateServiceArea(@CurrentUser() user: AuthUser, @Body() dto: UpdateServiceAreaDto) {
     return this.service.updateServiceArea(user.sub, dto);
+  }
+
+  @ApiBearerAuth()
+  @Roles(UserRole.DOCTOR, UserRole.NURSE, UserRole.PHYSIOTHERAPIST, UserRole.LAB_PARTNER)
+  @Put('provider/location')
+  updateLocation(@CurrentUser() user: AuthUser, @Body() body: UpdateLiveLocationDto) {
+    return this.service.updateLiveLocation(user.sub, body.latitude, body.longitude);
   }
 }
 

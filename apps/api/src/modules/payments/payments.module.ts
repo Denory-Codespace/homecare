@@ -223,11 +223,25 @@ export class PaymentsService {
     await this.notifications.notifyUser({
       userId: payment.payerUserId,
       eventType: 'PAYMENT_CONFIRMED',
-      title: `Payment Confirmed (Simulated): KES ${payment.amountKes}`,
+      title: `Payment Confirmed: KES ${payment.amountKes}`,
       bodySanitized: `Receipt ${simReceipt} recorded for booking ${payment.booking.bookingReference}. Visit confirmed.`,
-      actionUrl: '/patient/payments',
+      actionUrl: '/patient',
       simulateSms: true,
     });
+
+    if (payment.booking.professionalId) {
+      const prof = await this.prisma.healthcareProfessional.findUnique({ where: { id: payment.booking.professionalId } });
+      if (prof) {
+        await this.notifications.notifyUser({
+          userId: prof.userId,
+          eventType: 'BOOKING_CONFIRMED',
+          title: `Visit Confirmed (${payment.booking.bookingReference})`,
+          bodySanitized: `Patient payment received. You can now view the exact home address and start travel when ready.`,
+          actionUrl: '/provider',
+          simulateSms: true,
+        });
+      }
+    }
 
     await this.audit.log({
       actorUserId: user.sub,

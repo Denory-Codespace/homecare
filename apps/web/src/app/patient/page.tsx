@@ -32,6 +32,7 @@ import {
 } from '@/components/ui';
 
 const NairobiMapPicker = dynamic(() => import('@/components/NairobiMapPicker'), { ssr: false });
+const VisitTrackingMap = dynamic(() => import('@/components/VisitTrackingMap'), { ssr: false });
 
 type PatientTab = 'overview' | 'book' | 'appointments' | 'records' | 'family' | 'payments' | 'notifications';
 
@@ -39,6 +40,7 @@ export default function PatientPortalPage() {
   const { user, token, isLoading: authLoading } = useAuth();
   const [tab, setTab] = useState<PatientTab>('overview');
   const [loading, setLoading] = useState(true);
+  const [busyAction, setBusyAction] = useState(false);
   const [feedback, setFeedback] = useState<{ tone: 'success' | 'danger' | 'warning'; text: string } | null>(null);
 
   const [patients, setPatients] = useState<any[]>([]);
@@ -279,7 +281,7 @@ export default function PatientPortalPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#123B65]">Welcome, {user.fullName}</h1>
-          <p className="text-sm text-slate-600">Patient & Caregiver Health Coordination Portal</p>
+          <p className="text-xs text-slate-500">Patient & Family Care</p>
         </div>
         <Button onClick={() => setTab('book')}>
           <Plus className="h-4 w-4" /> Request Home Visit
@@ -295,8 +297,8 @@ export default function PatientPortalPage() {
             ['appointments', `Appointments (${bookings.length})`],
             ['records', 'Medical Records'],
             ['family', 'Family & Addresses'],
-            ['payments', 'Payments (Simulated)'],
-            ['notifications', `Notifications (${unreadCount})`],
+            ['payments', 'Payments'],
+            ['notifications', `Alerts (${unreadCount})`],
           ] as [PatientTab, string][]
         ).map(([key, label]) => (
           <Button key={key} size="sm" variant={tab === key ? 'primary' : 'outline'} onClick={() => setTab(key)}>
@@ -316,8 +318,8 @@ export default function PatientPortalPage() {
             <StatCard label="Unread Alerts" value={unreadCount} icon={<Bell className="h-5 w-5" />} />
           </div>
 
-          <AlertBanner tone="warning" title="Non-Emergency Disclaimer">
-            {KENYA_EMERGENCY_GUIDANCE.disclaimer}
+          <AlertBanner tone="warning" title="Non-Emergency Care Only">
+            For life-threatening emergencies in Kenya, call <strong>999 / 112 / 1199</strong>.
           </AlertBanner>
 
           <div className="grid gap-6 lg:grid-cols-2">
@@ -339,7 +341,7 @@ export default function PatientPortalPage() {
             </Card>
 
             <Card className="space-y-3">
-              <h2 className="font-semibold text-[#123B65]">Latest Vital Signs (Synthetic Chart)</h2>
+              <h2 className="font-semibold text-[#123B65]">Latest Vital Signs</h2>
               {medicalRecord?.vitalSigns?.[0] ? (
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div className="rounded-lg bg-[#F5F8FC] p-3">
@@ -507,63 +509,91 @@ export default function PatientPortalPage() {
           )}
 
           {bookings.length === 0 ? (
-            <EmptyState title="No appointments found" description="Create your first home visit request." />
+            <EmptyState title="No appointments yet" description="Book your first home visit." />
           ) : (
             bookings.map((b) => (
-              <Card key={b.id} className="flex flex-wrap items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-[#123B65]">{b.bookingReference}</span>
-                    <Badge tone={b.status === 'CONFIRMED' || b.status === 'COMPLETED' ? 'green' : b.status === 'PAYMENT_PENDING' ? 'amber' : 'blue'}>
-                      {b.status}
-                    </Badge>
-                    <span className="text-sm font-semibold text-[#19A7A0]">{formatKes(b.quotedPriceKes)}</span>
+              <Card key={b.id} className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-[#123B65]">{b.bookingReference}</span>
+                      <Badge tone={b.status === 'CONFIRMED' || b.status === 'COMPLETED' ? 'green' : b.status === 'PAYMENT_PENDING' ? 'amber' : 'blue'}>
+                        {b.status}
+                      </Badge>
+                      <span className="text-sm font-semibold text-[#19A7A0]">{formatKes(b.quotedPriceKes)}</span>
+                    </div>
+                    <p className="font-medium text-[#172B4D]">{b.service.name} • {b.patient.fullName}</p>
+                    <p className="text-xs text-slate-500">
+                      {formatDateTime(b.scheduledStartAt)} • Clinician: {b.professional?.user?.fullName || 'Pending Assignment'}
+                    </p>
                   </div>
-                  <p className="font-medium text-[#172B4D]">{b.service.name} - Patient: {b.patient.fullName}</p>
-                  <p className="text-xs text-slate-500">
-                    Scheduled: {formatDateTime(b.scheduledStartAt)} • Provider: {b.professional?.user?.fullName || 'Awaiting Coordinator Assignment'}
-                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {b.status === 'PAYMENT_PENDING' && (
+                      <Button size="sm" variant="secondary" onClick={() => { setMpesaBooking(b); setActivePayment(null); }}>
+                        <CreditCard className="h-4 w-4" /> Pay via M-Pesa
+                      </Button>
+                    )}
+                    {b.status === 'COMPLETED' && !b.review && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        loading={busyAction}
+                        onClick={async () => {
+                          setBusyAction(true);
+                          try {
+                            await apiFetch(`/bookings/${b.id}/review`, {
+                              method: 'POST',
+                              token,
+                              body: JSON.stringify({ rating: 5, comment: 'Professional and punctual home visit.' }),
+                            });
+                            setFeedback({ tone: 'success', text: '5-star rating saved.' });
+                            await loadAll();
+                          } finally {
+                            setBusyAction(false);
+                          }
+                        }}
+                      >
+                        <Star className="h-4 w-4" /> Rate 5★
+                      </Button>
+                    )}
+                    {['REQUESTED', 'PENDING_ACCEPTANCE', 'PAYMENT_PENDING'].includes(b.status) && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        loading={busyAction}
+                        onClick={async () => {
+                          setBusyAction(true);
+                          try {
+                            await apiFetch(`/bookings/${b.id}/status`, {
+                              method: 'PATCH',
+                              token,
+                              body: JSON.stringify({ toStatus: 'CANCELLED', reason: 'Cancelled by patient' }),
+                            });
+                            await loadAll();
+                          } finally {
+                            setBusyAction(false);
+                          }
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                    )}
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {b.status === 'PAYMENT_PENDING' && (
-                    <Button size="sm" variant="secondary" onClick={() => { setMpesaBooking(b); setActivePayment(null); }}>
-                      <CreditCard className="h-4 w-4" /> Pay via M-Pesa (Sim)
-                    </Button>
-                  )}
-                  {b.status === 'COMPLETED' && !b.review && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={async () => {
-                        await apiFetch(`/bookings/${b.id}/review`, {
-                          method: 'POST',
-                          token,
-                          body: JSON.stringify({ rating: 5, comment: 'Professional and punctual home visit.' }),
-                        });
-                        setFeedback({ tone: 'success', text: '5-star feedback submitted. Thank you!' });
-                        loadAll();
-                      }}
-                    >
-                      <Star className="h-4 w-4" /> Rate 5★
-                    </Button>
-                  )}
-                  {['REQUESTED', 'PENDING_ACCEPTANCE', 'PAYMENT_PENDING'].includes(b.status) && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={async () => {
-                        await apiFetch(`/bookings/${b.id}/status`, {
-                          method: 'PATCH',
-                          token,
-                          body: JSON.stringify({ toStatus: 'CANCELLED', reason: 'Cancelled by patient' }),
-                        });
-                        loadAll();
-                      }}
-                    >
-                      Cancel
-                    </Button>
-                  )}
-                </div>
+
+                {b.address && ['CONFIRMED', 'EN_ROUTE', 'ARRIVED', 'IN_PROGRESS'].includes(b.status) && b.professional && (
+                  <div className="border-t border-[#E2E8F0] pt-3">
+                    <p className="mb-2 text-xs font-semibold text-[#123B65]">Live Visit Map</p>
+                    <VisitTrackingMap
+                      patientLat={b.address.latitude}
+                      patientLng={b.address.longitude}
+                      patientLabel={b.address.label}
+                      providerLat={b.professional.currentLat ?? b.professional.baseLatitude}
+                      providerLng={b.professional.currentLng ?? b.professional.baseLongitude}
+                      providerLabel={b.professional.user?.fullName}
+                    />
+                  </div>
+                )}
               </Card>
             ))
           )}
@@ -573,7 +603,7 @@ export default function PatientPortalPage() {
       {tab === 'records' && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 className="text-lg font-semibold text-[#123B65]">Longitudinal Medical Record (Synthetic Data)</h2>
+            <h2 className="text-lg font-semibold text-[#123B65]">Medical Records</h2>
             <Select
               value={bookPatientId}
               onChange={async (e) => {

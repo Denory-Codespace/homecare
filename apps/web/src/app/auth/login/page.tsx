@@ -83,7 +83,7 @@ export default function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
           />
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button type="submit" className="w-full" loading={loading}>
             <Lock className="h-4 w-4" /> {loading ? 'Signing in...' : 'Sign In'}
           </Button>
         </form>
